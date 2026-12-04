@@ -8,6 +8,8 @@ ESP32-C5 双频无线测试工具。固件跑在板子上，通过 BLE 或串口
 
 > **仅限已授权目标**：自有网络、CTF、教学研究。对未授权网络发 Deauth、伪造热点、搭钓鱼门户违反《无线电管理条例》与《网络安全法》。使用者自负法律责任。
 
+当前固件 v2.4.13，App 2.4.13（versionCode 13）。
+
 ## 目录
 
 - [功能](#功能)
@@ -29,7 +31,7 @@ ESP32-C5 双频无线测试工具。固件跑在板子上，通过 BLE 或串口
 
 ## 功能
 
-37 条 CLI 命令，分七类：
+38 条 CLI 命令，分七类：
 
 | 类别 | 能力 |
 |---|---|
@@ -37,7 +39,7 @@ ESP32-C5 双频无线测试工具。固件跑在板子上，通过 BLE 或串口
 | 捕获 | 握手四步跟踪，PMKID 提取，pcap 落盘 8MB PSRAM，离线密钥归集 |
 | 注入 | Deauth、Beacon 洪泛、Probe 洪泛、原始帧构造 |
 | 诱捕 | 钓鱼门户、Evil Twin、KARMA、WPA3 降级 |
-| 测量 | FTM 测距、CSI 动作检测、信道占用率、Wi-Fi 6 结构解析、BLE 功率 |
+| 测量 | FTM 测距、CSI 动作检测、RSSI 循迹拐点、信道占用率、Wi-Fi 6 结构解析、BLE 功率 |
 | 跨射频 | 802.15.4（Zigbee / Thread）嗅探与发射 |
 | 编排 | 多阶段自动化场景，事件总线回读 |
 
@@ -101,7 +103,7 @@ idf.py build
 
 编译可能卡住：`riscv32-esp-elf-gcc` 或 `collect2` 挂几分钟 CPU 不动。杀掉重跑 `ninja -C build -j 1` 即可，已编好的目标不会重来。
 
-产物 `build/rftool.bin`，约 1.6MB，OTA 槽 2.5MB，余量 40%。
+产物 `build/rftool.bin`，1.66MB，OTA 槽 2.62MB（`0x280000`），余量 36%。
 
 ## 烧录
 
@@ -116,13 +118,21 @@ idf.py --no-ccache -p COM4 -b 921600 flash
 ## 自检
 
 ```powershell
+bash tests/host/run.sh                     # 算法层 79 条断言，不用板子
+node tools/proto_test.js                   # META 分发 78 条断言，不用板子
+node tools/ui_check.js                     # app.js 与 index.html 的 id 与子类覆盖
+
 python scripts/selftest_b4.py COM4          # 板级 12 项功能自检
+python scripts/test_func.py COM4            # 功能结果 18 项（收到帧、sent、门户、握手自检）
 python scripts/test_inject.py COM4          # 注入引擎 20 项断言（含 30s 浸泡）
-python scripts/test_sweep.py COM4           # 82 条命令全量扫描，找会打板或卡死的命令
+python scripts/test_sweep.py COM4           # 129 条命令全量扫描，找会打板或卡死的命令
+python scripts/stress.py COM4 --rounds 3    # 按族做内存归因，找泄漏与碎片
 python scripts/verify_apk.py                # 校验 APK 内嵌前端与源文件一致
 ```
 
 `test_sweep` 的每条用例带「预期」字段：留空表示应当正常执行，`"reject"` 表示故意喂非法参数或前置条件未满足，固件必须挡回去。挡不住就是测试失败。只看「命令有没有崩」抓不到「非法参数被默默接受」，也抓不到测试预期本身写错了。
+
+`test_sweep` 与 `stress` 分工不同：前者问「每条命令会不会把板子打死」，跑一遍；后者问「哪一族启停会吃掉内部 RAM」，同一族反复跑，等回到空闲再采样。后台构建和串口测试不能并发，会抢同一个 COM 口。
 
 错误行在协议里分三类，`test_sweep` 分开统计：致命（崩、断言、没内存）、入参拒绝（校验挡回，属预期）、未知（新出现的消息，提示去补归类表）。
 
@@ -189,11 +199,12 @@ App 用 `META` 行更新界面，不解析文本表格。加新命令时保持�
 ## 目录结构
 
 ```
-main/               固件源码
+main/               固件源码（85 文件，17.7k 行）
 app/                Android App（index.html + app.js，Capacitor 打包）
-docs/               使用指南
-scripts/            构建、烧录、自检、算法基准
-tools/              离线校验：NUS 帧协议、app.js 与 index.html 一致性
+docs/               使用指南 / 算法规划（设计决策与开发交接是本地文档，不入库）
+scripts/            构建、烧录、板级测试、算法仿真与标定
+tools/              离线校验：proto_test、nus_test、ui_check、wardriving_check
+tests/host/         算法层主机测试（gcc 直编，不需要 IDF 与板子）
 build/              编译产物（不入库）
 logs/               构建与测试日志（不入库）
 partitions.csv      分区表

@@ -5,8 +5,8 @@ criterion, it does not belong here.
 
 ## Project
 
-ESP32-C5 双频 Wi-Fi 射频测试固件。37 条 CLI（`main/cli.c` 的 `g_cmds[]`），三种控制通道
-（BLE NUS、串口 REPL、HTTP REST 22 个端点）。27 个 `.c` 共 13,613 行，27 个 `.h` 共 1,529 行。
+ESP32-C5 双频 Wi-Fi 射频测试固件。38 条 CLI（`main/cli.c` 的 `g_cmds[]`），三种控制通道
+（BLE NUS、串口 REPL、HTTP REST 22 个端点）。43 个 `.c` 共 13,927 行，42 个 `.h` 共 3,754 行。
 
 单核 RISC-V 240MHz，384KB SRAM（硬件上限，不是可用堆预算），8MB PSRAM，16MB flash，无 MMU。
 ESP-IDF v5.5.3，目标 `esp32c5`，app 起始偏移 `0x20000`。
@@ -21,10 +21,14 @@ ESP-IDF v5.5.3，目标 `esp32c5`，app 起始偏移 `0x20000`。
 | 静态尺寸 | `idf.py size` / `size-files` |
 | 烧录 | `.\scripts\flash.ps1 COM4` |
 | 板级自检（要串口） | `python scripts/selftest_b4.py COM4` |
+| 功能结果（要串口） | `python scripts/test_func.py COM4` |
 | 注入引擎断言（要串口） | `python scripts/test_inject.py COM4` |
 | 全命令扫描（要串口） | `python scripts/test_sweep.py COM4` |
+| 算法层主机测试 | `bash tests/host/run.sh` |
+| 变异测试（断言有效性） | `python scripts/mutate.py` |
 | 内存压力仿真 | `python scripts/stress.py --compare` |
 | 信道调度仿真 | `python scripts/chan_sim.py` |
+| 拐点检测仿真 | `python scripts/loc_turn_sim.py` |
 | APK 校验 | `python scripts/verify_apk.py` |
 | NUS 帧协议 | `node tools/nus_test.js` |
 | META 协议 | `node tools/proto_test.js` |
@@ -40,7 +44,7 @@ ESP-IDF v5.5.3，目标 `esp32c5`，app 起始偏移 `0x20000`。
 | 贡献与自检 | `CONTRIBUTING.md` |
 | 安全取舍 | `SECURITY.md` |
 | 命令注册表 | `main/cli.c` 的 `g_cmds[]` |
-| 输出协议现状 | `main/cli.c` 里所有 `printf("META`（310 处） |
+| 输出协议现状 | `main/cli.c` 里所有 `printf("META`（320 处） |
 | 内存预算（实测数字、largest 差距） | `references/memory-budget.md` |
 | 已批准的决定、例外、冲突裁决 | `references/decisions.md` |
 | 验证分工（主机/仿真/真机，各自能证什么） | `references/hil.md` |
