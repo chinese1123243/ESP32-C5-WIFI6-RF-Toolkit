@@ -45,6 +45,7 @@ Thumbs.db
 
 # ---- 内部文档: 只保留本地, 不随发布 ----
 docs/开发交接.md
+docs/开发经验.md
 docs/设计决策.md
 docs/assets/
 
