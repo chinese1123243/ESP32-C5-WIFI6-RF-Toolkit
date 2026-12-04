@@ -117,17 +117,21 @@ idf.py --no-ccache -p COM4 -b 921600 flash
 
 ## 自检
 
-```powershell
-bash tests/host/run.sh                     # 算法层 79 条断言，不用板子
-node tools/proto_test.js                   # META 分发 78 条断言，不用板子
+```text
+# 离线：不需要板子
+bash tests/host/run.sh                     # 算法层 79 条断言
+node tools/proto_test.js                   # META 分发 78 条断言
 node tools/ui_check.js                     # app.js 与 index.html 的 id 与子类覆盖
 
+# 上板：COM 口按实际改
 python scripts/selftest_b4.py COM4          # 板级 12 项功能自检
 python scripts/test_func.py COM4            # 功能结果 18 项（收到帧、sent、门户、握手自检）
 python scripts/test_inject.py COM4          # 注入引擎 20 项断言（含 30s 浸泡）
-python scripts/test_sweep.py COM4           # 129 条命令全量扫描，找会打板或卡死的命令
 python scripts/stress.py COM4 --rounds 3    # 按族做内存归因，找泄漏与碎片
 python scripts/verify_apk.py                # 校验 APK 内嵌前端与源文件一致
+
+# 全命令扫描：会跑十几分钟，单独放
+python scripts/test_sweep.py COM4           # 129 条，找会打板或卡死的命令
 ```
 
 `test_sweep` 的每条用例带「预期」字段：留空表示应当正常执行，`"reject"` 表示故意喂非法参数或前置条件未满足，固件必须挡回去。挡不住就是测试失败。只看「命令有没有崩」抓不到「非法参数被默默接受」，也抓不到测试预期本身写错了。
