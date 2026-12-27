@@ -11,8 +11,8 @@
     "build:android:release": "npm run www:sync && cap sync android && cd android && gradlew.bat assembleRelease"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0",
-    "typescript": "^7.0.2"
+    "@capacitor/cli": "^6.2.4",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^3.0.0",
